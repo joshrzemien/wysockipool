@@ -24,6 +24,9 @@ defaultContentLanguage = 'en'
 [params]
     description = 'Wysocki Pool - Professional pool services'
     show_post_dates = false
+    # The contact form's spam check (Cloudflare Turnstile). This key is public; its secret and the
+    # FormKeep address the form's messages end up at are set in the Pages project, not here.
+    turnstileSiteKey = '0x4AAAAAAGfNYgElBfxJ9UzO'
 
     [params.footer]
         [[params.footer.links]]

@@ -9,10 +9,8 @@
         <div class="container">
             <div class="row">
                 <section class="col-12">
-                    <form action="https://formkeep.com/f/e9284d86764c"
-                          accept-charset="UTF-8"
-                          enctype="multipart/form-data"
-                          method="POST">
+                    {{/* Goes to our own handler (functions/api/contact.js), behind a spam check, not straight to FormKeep. */}}
+                    <form id="contact-form" action="/api/contact" accept-charset="UTF-8" method="POST">
 
                         <div class="row gtr-50">
                             <div class="col-6 col-12-mobile">
@@ -44,9 +42,18 @@
                             <div class="col-12">
                                 <textarea name="message" id="message" placeholder="Additional Information (optional)" rows="6"></textarea>
                             </div>
+                            {{/* People never see this field; robots fill it in, and the handler drops what they send. */}}
+                            <div style="position: absolute; left: -9999px;" aria-hidden="true">
+                                <label for="website">Leave this field empty</label>
+                                <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" />
+                            </div>
+                            <div class="col-12">
+                                <div class="cf-turnstile" data-sitekey="{{ .Site.Params.turnstileSiteKey }}" data-theme="light"></div>
+                                <noscript><p>This form needs JavaScript. You can also call us at <a href="tel:7342788954">734.278.8954</a>.</p></noscript>
+                            </div>
                             <div class="col-12">
                                 <ul class="actions">
-                                    <li><input type="submit" class="button alt" value="Send Message" /></li>
+                                    <li><input type="submit" class="button alt" id="contact-form-button" value="Send Message" /></li>
                                 </ul>
                             </div>
                         </div>
@@ -97,5 +104,14 @@
                 otherInput.value = '';
             }
         });
+
+        // The spam check's token works once, so a second press would be refused after the first one sent.
+        (function () {
+            var button = document.getElementById('contact-form-button');
+            document.getElementById('contact-form').addEventListener('submit', function () { button.disabled = true; });
+            // Coming back with the browser's Back button restores the page as it was left.
+            window.addEventListener('pageshow', function () { button.disabled = false; });
+        })();
     </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {{ end }}
